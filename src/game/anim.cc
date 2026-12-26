@@ -1730,7 +1730,8 @@ static bool anim_can_use_door(Object* critter, Object* door)
     int body_type;
     Proto* door_proto;
 
-    if (critter == obj_dude) {
+    // The player opens doors by walking into them, except during combat.
+    if (critter == obj_dude && isInCombat()) {
         return false;
     }
 
@@ -2628,6 +2629,13 @@ static void object_move(int index)
                 v10 = -1;
             } else {
                 obj_use_door(object, v12, 0);
+
+                // A door script can keep the door shut. Stop the player there
+                // instead of letting them walk through it.
+                if (object == obj_dude && (v12->data.scenery.door.openFlags & 0x01) == 0) {
+                    sad_entry->field_20 = -1000;
+                    v10 = -1;
+                }
             }
         }
 
